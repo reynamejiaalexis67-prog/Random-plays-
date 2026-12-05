@@ -2,6 +2,7 @@ package com.mycompany.randomplay;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
@@ -26,26 +27,20 @@ import javax.swing.WindowConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-/**
- * Diálogo modal de inicio de sesión de Random Play.
- * <p>
- * Valida el formato del usuario y la contraseña con {@link ValidadorRegex}
- * y después compara las credenciales con una lista fija de usuarios.
- * Quien lo invoque puede consultar el resultado con {@link #isAutenticado()},
- * {@link #getUsuario()} y {@link #getRol()}.
- *
- * @author Isaac
- */
 public class LoginDialog extends JDialog {
 
-    /** Número máximo de intentos fallidos antes de cerrar el diálogo. */
     private static final int MAX_INTENTOS = 3;
 
-    /** IDs de usuarios válidos. La posición coincide con {@link #PASSWORDS}. */
-    private static final String[] USUARIOS = {"RP-2026M", "RP-2026E"};
+    // Credenciales del equipo (cumplen con ValidadorRegex)
+    private static final String[] USUARIOS  = {"RP-2026M",     "RP-2026E",    "RP-2027E"};
+    private static final String[] NOMBRES   = {"Abraham Ruiz", "Alexis Reyna", "Isaac García"};
+    private static final String[] PASSWORDS = {"Abraham#2026", "Alexis#2026",  "Isaac#2026"};
 
-    /** Contraseñas de los usuarios. La posición coincide con {@link #USUARIOS}. */
-    private static final String[] PASSWORDS = {"Manager#2026", "Staff#2026"};
+    // Paleta de colores oscura estilo Random Play
+    private static final Color BG_OSCURO      = new Color(30, 30, 30);
+    private static final Color BG_CAMPO       = new Color(45, 45, 48);
+    private static final Color FG_TEXTO       = new Color(240, 240, 240);
+    private static final Color ACENTO_AMARILLO = new Color(255, 193, 7);
 
     private JTextField txtUsuario;
     private JPasswordField txtPassword;
@@ -57,14 +52,10 @@ public class LoginDialog extends JDialog {
     private char caracterOculto;
     private boolean autenticado = false;
     private String usuario = null;
+    private String nombreEmpleado = null;
     private String rol = null;
     private int intentos = 0;
 
-    /**
-     * Crea el diálogo de inicio de sesión.
-     *
-     * @param padre ventana dueña del diálogo (puede ser null)
-     */
     public LoginDialog(Frame padre) {
         super(padre, "Random Play - Iniciar sesión", true);
         initComponents();
@@ -73,42 +64,70 @@ public class LoginDialog extends JDialog {
         setResizable(false);
         pack();
         setLocationRelativeTo(padre);
+        setAlwaysOnTop(true);
     }
 
-    /**
-     * Construye la interfaz usando BorderLayout, GridBagLayout y FlowLayout anidados.
-     */
     private void initComponents() {
-        JPanel contenido = new JPanel(new BorderLayout(10, 10));
-        contenido.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+        JPanel contenido = new JPanel(new BorderLayout(12, 12));
+        contenido.setBackground(BG_OSCURO);
+        contenido.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
 
-        // Título (BorderLayout, zona NORTH)
-        JLabel titulo = new JLabel("Random Play", SwingConstants.CENTER);
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 20));
-        contenido.add(titulo, BorderLayout.NORTH);
+        // Encabezado
+        JPanel panelTitulo = new JPanel(new BorderLayout(0, 4));
+        panelTitulo.setBackground(BG_OSCURO);
 
-        // Formulario (GridBagLayout)
+        JLabel titulo = new JLabel("RANDOM PLAY", SwingConstants.CENTER);
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 22));
+        titulo.setForeground(ACENTO_AMARILLO);
+
+        JLabel subtitulo = new JLabel("Control de Acceso al Videoclub", SwingConstants.CENTER);
+        subtitulo.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        subtitulo.setForeground(new Color(180, 180, 180));
+
+        panelTitulo.add(titulo, BorderLayout.NORTH);
+        panelTitulo.add(subtitulo, BorderLayout.SOUTH);
+        contenido.add(panelTitulo, BorderLayout.NORTH);
+
+        // Formulario
         JPanel formulario = new JPanel(new GridBagLayout());
+        formulario.setBackground(BG_OSCURO);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.insets = new Insets(6, 6, 6, 6);
         gbc.anchor = GridBagConstraints.WEST;
 
-        txtUsuario = new JTextField(15);
-        txtPassword = new JPasswordField(15);
+        JLabel lblUser = new JLabel("ID Empleado:");
+        lblUser.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lblUser.setForeground(FG_TEXTO);
+
+        JLabel lblPass = new JLabel("Contraseña:");
+        lblPass.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lblPass.setForeground(FG_TEXTO);
+
+        txtUsuario = new JTextField(16);
+        estilizarCampo(txtUsuario);
+
+        txtPassword = new JPasswordField(16);
+        estilizarCampo(txtPassword);
         caracterOculto = txtPassword.getEchoChar();
+
         chkMostrar = new JCheckBox("Mostrar contraseña");
+        chkMostrar.setBackground(BG_OSCURO);
+        chkMostrar.setForeground(new Color(200, 200, 200));
+        chkMostrar.setFocusPainted(false);
+
         lblAyuda = new JLabel(" ");
-        lblAyuda.setForeground(Color.RED);
+        lblAyuda.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        lblAyuda.setForeground(new Color(255, 107, 107));
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-        formulario.add(new JLabel("Usuario:"), gbc);
+        formulario.add(lblUser, gbc);
         gbc.gridx = 1;
         formulario.add(txtUsuario, gbc);
 
         gbc.gridx = 0;
         gbc.gridy = 1;
-        formulario.add(new JLabel("Contraseña:"), gbc);
+        formulario.add(lblPass, gbc);
         gbc.gridx = 1;
         formulario.add(txtPassword, gbc);
 
@@ -123,10 +142,24 @@ public class LoginDialog extends JDialog {
 
         contenido.add(formulario, BorderLayout.CENTER);
 
-        // Botones (FlowLayout)
+        // Botones
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botones.setBackground(BG_OSCURO);
+
         btnEntrar = new JButton("Entrar");
+        btnEntrar.setBackground(ACENTO_AMARILLO);
+        btnEntrar.setForeground(Color.BLACK);
+        btnEntrar.setFont(new Font("SansSerif", Font.BOLD, 12));
+        btnEntrar.setFocusPainted(false);
+        btnEntrar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
         btnCancelar = new JButton("Cancelar");
+        btnCancelar.setBackground(new Color(65, 65, 68));
+        btnCancelar.setForeground(FG_TEXTO);
+        btnCancelar.setFont(new Font("SansSerif", Font.BOLD, 12));
+        btnCancelar.setFocusPainted(false);
+        btnCancelar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
         botones.add(btnEntrar);
         botones.add(btnCancelar);
         contenido.add(botones, BorderLayout.SOUTH);
@@ -135,48 +168,34 @@ public class LoginDialog extends JDialog {
         getRootPane().setDefaultButton(btnEntrar);
     }
 
-    /**
-     * Registra los listeners: ActionListener, DocumentListener y KeyListener.
-     */
+    private void estilizarCampo(JTextField campo) {
+        campo.setBackground(BG_CAMPO);
+        campo.setForeground(FG_TEXTO);
+        campo.setCaretColor(ACENTO_AMARILLO);
+        campo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        campo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(80, 80, 85)),
+                BorderFactory.createEmptyBorder(5, 8, 5, 8)
+        ));
+    }
+
     private void configurarEventos() {
-        // ActionListener: botón Entrar
-        btnEntrar.addActionListener((ActionEvent e) -> {
-            intentarLogin();
-        });
+        btnEntrar.addActionListener((ActionEvent e) -> intentarLogin());
+        btnCancelar.addActionListener((ActionEvent e) -> dispose());
 
-        // ActionListener: botón Cancelar
-        btnCancelar.addActionListener((ActionEvent e) -> {
-            dispose();
-        });
-
-        // ActionListener: casilla para mostrar u ocultar la contraseña
         chkMostrar.addActionListener((ActionEvent e) -> {
-            if (chkMostrar.isSelected()) {
-                txtPassword.setEchoChar((char) 0);
-            } else {
-                txtPassword.setEchoChar(caracterOculto);
-            }
+            txtPassword.setEchoChar(chkMostrar.isSelected() ? (char) 0 : caracterOculto);
         });
 
-        // DocumentListener: avisa en vivo si el formato del usuario es incorrecto
         txtUsuario.getDocument().addDocumentListener(new DocumentListener() {
             @Override
-            public void insertUpdate(DocumentEvent e) {
-                actualizarAyuda();
-            }
-
+            public void insertUpdate(DocumentEvent e) { actualizarAyuda(); }
             @Override
-            public void removeUpdate(DocumentEvent e) {
-                actualizarAyuda();
-            }
-
+            public void removeUpdate(DocumentEvent e) { actualizarAyuda(); }
             @Override
-            public void changedUpdate(DocumentEvent e) {
-                actualizarAyuda();
-            }
+            public void changedUpdate(DocumentEvent e) { actualizarAyuda(); }
         });
 
-        // KeyListener: la tecla ESC cierra el diálogo
         KeyAdapter cerrarConEsc = new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -189,9 +208,6 @@ public class LoginDialog extends JDialog {
         txtPassword.addKeyListener(cerrarConEsc);
     }
 
-    /**
-     * Muestra u oculta el aviso de formato según lo que escribe el usuario.
-     */
     private void actualizarAyuda() {
         String texto = txtUsuario.getText().trim();
         if (texto.isEmpty() || ValidadorRegex.validarUsuario(texto)) {
@@ -201,34 +217,28 @@ public class LoginDialog extends JDialog {
         }
     }
 
-    /**
-     * Valida los campos y comprueba las credenciales.
-     * Si todo es correcto, guarda el usuario y el rol y cierra el diálogo.
-     */
     private void intentarLogin() {
         String user = txtUsuario.getText().trim();
         String pass = new String(txtPassword.getPassword());
 
         if (!ValidadorRegex.validarUsuario(user)) {
-            mostrarError("El usuario no es válido.\nDebe tener el formato RP-2026M o RP-2026E.",
-                    txtUsuario);
+            mostrarError("El usuario no es válido.\nDebe tener el formato RP-2026M o RP-2026E.", txtUsuario);
             return;
         }
         if (!ValidadorRegex.validarPassword(pass)) {
-            mostrarError("""
-                         La contrase\u00f1a no es v\u00e1lida.
-                         M\u00ednimo 8 caracteres, con una may\u00fascula, un n\u00famero y un s\u00edmbolo (@#$%&*!).""", txtPassword);
+            mostrarError("La contraseña no es válida.\nMínimo 8 caracteres, con una mayúscula, un número y un símbolo (@#$%&*!).", txtPassword);
             return;
         }
 
-        boolean credencialesCorrectas = false;
+        int indiceEncontrado = -1;
         for (int i = 0; i < USUARIOS.length; i++) {
             if (USUARIOS[i].equals(user) && PASSWORDS[i].equals(pass)) {
-                credencialesCorrectas = true;
+                indiceEncontrado = i;
+                break;
             }
         }
 
-        if (!credencialesCorrectas) {
+        if (indiceEncontrado == -1) {
             intentos++;
             txtPassword.setText("");
             if (intentos >= MAX_INTENTOS) {
@@ -245,63 +255,29 @@ public class LoginDialog extends JDialog {
 
         autenticado = true;
         usuario = user;
+        nombreEmpleado = NOMBRES[indiceEncontrado];
         rol = ValidadorRegex.obtenerRol(user);
         dispose();
     }
 
-    /**
-     * Muestra un mensaje de error al usuario y regresa el foco al campo con problema.
-     *
-     * @param mensaje texto del error
-     * @param campo   componente que recibirá el foco
-     */
     private void mostrarError(String mensaje, JComponent campo) {
-        JOptionPane.showMessageDialog(this, mensaje, "Error de inicio de sesión",
-                JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, mensaje, "Error de inicio de sesión", JOptionPane.ERROR_MESSAGE);
         campo.requestFocusInWindow();
     }
 
-    /**
-     * Indica si el usuario inició sesión correctamente.
-     *
-     * @return true si las credenciales fueron aceptadas
-     */
     public boolean isAutenticado() {
         return autenticado;
     }
 
-    /**
-     * Devuelve el ID del empleado que inició sesión.
-     *
-     * @return ID del usuario, o null si no hubo login
-     */
     public String getUsuario() {
         return usuario;
     }
 
-    /**
-     * Devuelve el rol del usuario autenticado.
-     *
-     * @return "Manager" o "Staff", o null si no hubo login
-     */
-    public String getRol() {
-        return rol;
+    public String getNombreEmpleado() {
+        return nombreEmpleado;
     }
 
-    /**
-     * Prueba rápida del diálogo. Se puede borrar cuando se integre a la ventana principal.
-     *
-     * @param args argumentos de línea de comandos (no se usan)
-     */
-    public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> {
-            LoginDialog dialogo = new LoginDialog(null);
-            dialogo.setVisible(true);
-            if (dialogo.isAutenticado()) {
-                JOptionPane.showMessageDialog(null,
-                        "Bienvenido " + dialogo.getUsuario() + " (" + dialogo.getRol() + ")");
-            }
-            System.exit(0);
-        });
+    public String getRol() {
+        return rol;
     }
 }

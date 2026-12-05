@@ -4,6 +4,8 @@
 
 package com.mycompany.randomplay;
 
+import javax.swing.SwingUtilities;
+
 /**
  *
  * @author abrah
@@ -11,6 +13,17 @@ package com.mycompany.randomplay;
 public class RandomPlay {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        SwingUtilities.invokeLater(() -> {
+            LoginDialog login = new LoginDialog(null);
+            login.setVisible(true);
+
+            if (login.isAutenticado()) {
+                VentanaPrincipal principal = new VentanaPrincipal();
+                principal.setTitle("Random Play - Sesión: " + login.getNombreEmpleado() + " (" + login.getRol() + ")");
+                principal.setVisible(true);
+            } else {
+                System.exit(0);
+            }
+        });
     }
 }

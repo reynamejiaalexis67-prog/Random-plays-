@@ -13,6 +13,7 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.text.Normalizer;
 
 /**
  *
@@ -40,23 +41,65 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         hiloAutoguardado = new HiloAutoguardado(gestorPeliculas, gestorRentas, lblEstadoBarra, 30);
         hiloAutoguardado.start();
     }
+    
+    private void configurarFiltrosRentas() {
+        // 1. Celular: solo permite dígitos y un máximo estricto de 10 caracteres
+        ((javax.swing.text.AbstractDocument) txtTelefonoCliente.getDocument()).setDocumentFilter(new javax.swing.text.DocumentFilter() {
+            @Override
+            public void replace(FilterBypass fb, int offset, int length, String text, javax.swing.text.AttributeSet attrs)
+                    throws javax.swing.text.BadLocationException {
+                String actual = fb.getDocument().getText(0, fb.getDocument().getLength());
+                String futuro = actual.substring(0, offset) + text + actual.substring(offset + length);
+                if (futuro.matches("\\d{0,10}")) {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+        });
 
-    private void recargarTablaPeliculas(String textoFiltro, String generoFiltro) {
+        // 2. Fecha (DD/MM/AAAA): máximo 10 caracteres, solo dígitos y diagonales '/',
+        // y auto-inserta la diagonal al completar el día (2 dígitos) y el mes (5 caracteres)
+        ((javax.swing.text.AbstractDocument) txtFechaRenta.getDocument()).setDocumentFilter(new javax.swing.text.DocumentFilter() {
+            @Override
+            public void replace(FilterBypass fb, int offset, int length, String text, javax.swing.text.AttributeSet attrs)
+                    throws javax.swing.text.BadLocationException {
+                String actual = fb.getDocument().getText(0, fb.getDocument().getLength());
+                String futuro = actual.substring(0, offset) + text + actual.substring(offset + length);
+
+                // Solo permite dígitos y '/' con tope de 10 caracteres
+                if (!futuro.matches("[0-9/]{0,10}")) {
+                    return;
+                }
+
+                // Si el usuario está escribiendo al final y completó DD o DD/MM sin poner '/', la agrega sola
+                if (length == 0 && text.matches("\\d") && (futuro.length() == 2 || futuro.length() == 5)) {
+                    super.replace(fb, offset, length, text + "/", attrs);
+                } else {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+        });
+    }
+
+    private void recargarTablaPeliculas(String filtroTexto, String filtroGenero) {
         DefaultTableModel modelo = (DefaultTableModel) tblPeliculas.getModel();
         modelo.setRowCount(0);
-        try {
-            List<Pelicula> lista = gestorPeliculas.listarActivas();
-            String busqueda = textoFiltro.trim().toLowerCase();
 
-            for (Pelicula p : lista) {
-                boolean coincideGenero = generoFiltro.equals("Todos") || p.getGenero().equalsIgnoreCase(generoFiltro);
-                boolean coincideTexto = busqueda.isEmpty()
-                        || p.getCodigo().toLowerCase().contains(busqueda)
-                        || p.getTitulo().toLowerCase().contains(busqueda);
+        String textoNorm = normalizar(filtroTexto);
+        String generoNorm = normalizar(filtroGenero);
+
+        try {
+            for (Pelicula p : gestorPeliculas.listarActivas()) {
+                boolean coincideGenero = generoNorm.isEmpty()
+                        || generoNorm.equals("todos")
+                        || normalizar(p.getGenero()).equals(generoNorm);
+
+                boolean coincideTexto = textoNorm.isEmpty()
+                        || normalizar(p.getTitulo()).contains(textoNorm)
+                        || normalizar(p.getCodigo()).contains(textoNorm);
 
                 if (coincideGenero && coincideTexto) {
                     modelo.addRow(new Object[]{
-                        p.getIdPelicula(),
+                        p.getId(),
                         p.getCodigo(),
                         p.getTitulo(),
                         p.getGenero(),
@@ -66,8 +109,20 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 }
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error al leer películas: " + ex.getMessage(), "Error RAF", JOptionPane.ERROR_MESSAGE);
+            if (lblEstadoBarra != null) {
+                lblEstadoBarra.setText("Error al cargar películas: " + ex.getMessage());
+            }
         }
+    }
+
+    private String normalizar(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase()
+                .trim();
     }
 
     private void recargarComboPeliculasDisponibles() {
@@ -144,6 +199,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         jPanel10 = new javax.swing.JPanel();
         lblEstadoBarra = new javax.swing.JLabel();
+        lblEstadoBarra1 = new javax.swing.JLabel();
         barraProgreso = new javax.swing.JProgressBar();
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
@@ -225,6 +281,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         lblEstadoBarra.setForeground(new java.awt.Color(255, 255, 255));
         lblEstadoBarra.setText("Sistema listo. Autoguardado activo...");
         jPanel10.add(lblEstadoBarra);
+
+        lblEstadoBarra1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblEstadoBarra1.setForeground(new java.awt.Color(255, 255, 255));
+        lblEstadoBarra1.setText("Progreso de importación...");
+        jPanel10.add(lblEstadoBarra1);
 
         barraProgreso.setStringPainted(true);
         jPanel10.add(barraProgreso);
@@ -457,8 +518,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         txtNombreCliente.addActionListener(this::txtNombreClienteActionPerformed);
 
         txtTelefonoCliente.addActionListener(this::txtTelefonoClienteActionPerformed);
-
-        txtFechaRenta.addActionListener(this::txtFechaRentaActionPerformed);
 
         jLabel14.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel14.setForeground(new java.awt.Color(255, 255, 255));
@@ -774,11 +833,35 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtTelefonoClienteActionPerformed
 
-    private void txtFechaRentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFechaRentaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtFechaRentaActionPerformed
-
     private void btnRegistrarRentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarRentaActionPerformed
+        
+        String telefono = txtTelefonoCliente.getText().trim();
+        String fecha = txtFechaRenta.getText().trim();
+        String cliente = txtNombreCliente.getText().trim();
+        
+        // Limpiar formulario de renta tras guardar
+        txtNombreCliente.setText("");
+        txtTelefonoCliente.setText("");
+        txtFechaRenta.setText("");
+
+        // Validar exactamente 10 dígitos numéricos
+        if (!telefono.matches("^\\d{10}$")) {
+            JOptionPane.showMessageDialog(this,
+                    "El número de celular debe tener exactamente 10 dígitos.",
+                    "Teléfono inválido", JOptionPane.WARNING_MESSAGE);
+            txtTelefonoCliente.requestFocus();
+            return;
+        }
+
+        // Validar formato DD/MM/AAAA con días (01-31) y meses (01-12) válidos
+        if (!fecha.matches("^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\\d{4}$")) {
+            JOptionPane.showMessageDialog(this,
+                    "La fecha debe tener el formato válido DD/MM/AAAA (ejemplo: 04/12/2026).",
+                    "Fecha inválida", JOptionPane.WARNING_MESSAGE);
+            txtFechaRenta.requestFocus();
+            return;
+        }
+        
         Object seleccion = cmbPeliculasRenta.getSelectedItem();
         if (seleccion == null) {
             JOptionPane.showMessageDialog(this, "No hay cintas disponibles para rentar.");
@@ -786,9 +869,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         }
         String codigoCinta = seleccion.toString().split(" - ")[0].trim();
 
-        String cliente = txtNombreCliente.getText().trim();
-        String telefono = txtTelefonoCliente.getText().trim();
-        String fecha = txtFechaRenta.getText().trim();
 
         if (cliente.isEmpty() || telefono.isEmpty() || fecha.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Completa los datos del cliente y la fecha.");
@@ -892,7 +972,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnLimpiarPeliculaActionPerformed
 
     private void btnFiltrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFiltrarActionPerformed
-        recargarTablaPeliculas(txtBuscarPelicula.getText(), cmbFiltroGenero.getSelectedItem().toString());
+        String texto = txtBuscarPelicula.getText().trim();
+        String genero = cmbFiltroGenero.getSelectedItem() != null
+                ? cmbFiltroGenero.getSelectedItem().toString()
+                : "Todos";
+        recargarTablaPeliculas(texto, genero);
     }//GEN-LAST:event_btnFiltrarActionPerformed
 
     private void cmbPeliculasRentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbPeliculasRentaActionPerformed
@@ -907,7 +991,52 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_tblRentasMouseClicked
 
     private void btnEliminarRentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarRentaActionPerformed
-        // TODO add your handling code here:
+        int fila = tblRentas.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona una renta de la tabla para eliminar.");
+            return;
+        }
+
+        int idRenta = Integer.parseInt(tblRentas.getValueAt(fila, 0).toString());
+        String codigoPelicula = tblRentas.getValueAt(fila, 1).toString();
+        String cliente = tblRentas.getValueAt(fila, 2).toString();
+
+        int confirmacion = JOptionPane.showConfirmDialog(this,
+                "¿Seguro que deseas eliminar la renta #" + idRenta + " de " + cliente + "?",
+                "Confirmar baja de renta",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+        if (confirmacion != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            Renta renta = gestorRentas.buscarPorId(idRenta);
+            if (renta != null) {
+                // Si la cinta seguía prestada (no devuelta), reponer la copia al catálogo
+                if (!renta.isDevuelta()) {
+                    Pelicula cinta = gestorPeliculas.buscarPorCodigo(codigoPelicula);
+                    if (cinta != null) {
+                        cinta.setCopiasDisponibles(cinta.getCopiasDisponibles() + 1);
+                        gestorPeliculas.modificar(cinta);
+                    }
+                }
+
+                // Baja lógica en rentas.dat (activa = false)
+                gestorRentas.eliminarLogico(idRenta);
+
+                recargarTablaRentas();
+                recargarTablaPeliculas("", "Todos");
+                recargarComboPeliculasDisponibles();
+                lblEstadoBarra.setText("Renta #" + idRenta + " eliminada de rentas.dat.");
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al eliminar renta: " + ex.getMessage(),
+                    "Error RAF",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnEliminarRentaActionPerformed
 
     private void menuRestaurarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuRestaurarActionPerformed
@@ -943,6 +1072,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         limpiarFormularioPelicula();
         txtNombreCliente.setText("");
         txtTelefonoCliente.setText("");
+        txtFechaRenta.setText("");
         idRentaSeleccionada = -1;
         tblRentas.clearSelection();
         lblEstadoBarra.setText("Formularios limpiados.");
@@ -1018,6 +1148,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JLabel lblEstadoBarra;
+    private javax.swing.JLabel lblEstadoBarra1;
     private javax.swing.JLabel lblMontoRenta;
     private javax.swing.JMenuItem menuAcercaDe;
     private javax.swing.JMenuItem menuBuscarReemplazar;

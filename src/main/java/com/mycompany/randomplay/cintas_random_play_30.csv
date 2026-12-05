@@ -1,0 +1,31 @@
+ID,CODIGO,TITULO,GENERO,SINOPSIS,PRECIO,COPIAS
+1,RP-2001,Starlight Knight,Accion,Un heroe galactico defiende Nueva Eridu de invasores interdimensionales con su espada de luz.,55.00,5
+2,RP-2002,Raiders of the Hollow,Accion,Exploradores ilegales se adentran en una peligrosa Cavidad en busca de reliquias antiguas.,50.00,4
+3,RP-2003,Final Punch,Accion,Un exboxeador con piernas mecanicas compite en un torneo clandestino para salvar a su pareja.,48.00,3
+4,RP-2004,Bangboo Commando,Accion,Un escuadron tactico de Bangboos rescata a ciudadanos atrapados en una fabrica tomada por rebeldes.,52.00,4
+5,RP-2005,Small Body Big Crisis,Comedia,Un pequeno Bangboo intenta administrar solo una cafeteria mientras su dueno esta de viaje.,35.00,6
+6,RP-2006,Never Overtime,Comedia,Los empleados de una oficina en Nueva Eridu inventan excusas absurdas para salir a tiempo.,38.00,4
+7,RP-2007,More Than One Truth,Comedia,Dos detectives torpes resuelven por accidente el robo de un valioso disco de vinilo.,40.00,3
+8,RP-2008,Noodle Shop Chaos,Comedia,El repartidor mas distraido de la Calle Sexta confunde los pedidos de toda la ciudad en hora pico.,36.00,5
+9,RP-2009,Last Flight,Drama,Una piloto veterana realiza su ultima mision de rescate antes de retirarse definitivamente.,44.00,3
+10,RP-2010,Encore,Drama,Un musico callejero recupera su inspiracion tras encontrar una vieja cinta grabada en un callejon.,40.00,4
+11,RP-2011,Letters from Old Eridu,Drama,Una archivista descubre cartas sin entregar que revelan historias olvidadas antes de la gran caida.,43.00,3
+12,RP-2012,The Watchmaker Son,Drama,Un joven aprendiz intenta reparar el reloj central de la plaza para honrar la memoria de su padre.,41.00,2
+13,RP-2013,The Port Peak,Terror,Un grupo de amigos pasa el fin de semana en un faro aislado donde acecha una sombra misteriosa.,46.00,2
+14,RP-2014,Signal at Midnight,Terror,Un operador de radio nocturno recibe transmisiones desde una estacion subterranea clausurada hace decadas.,48.00,3
+15,RP-2015,Hollow Whispers,Terror,Una brigada de limpieza escucha voces familiares dentro de una zona contaminada sin sobrevivientes.,49.00,3
+16,RP-2016,The Porcelain Doll,Terror,Una restauradora de antiguedades lleva a casa una muneca que cambia de posicion cada madrugada.,45.00,2
+17,RP-2017,The Big Hollow,Ciencia Ficcion,Epopeya futurista sobre el origen de las Cavidades y la supervivencia de la humanidad en Nueva Eridu.,52.00,5
+18,RP-2018,Dimensional Musketeer,Ciencia Ficcion,Tres espadachines viajan entre lineas temporales alteradas para restaurar el equilibrio del mundo.,50.00,4
+19,RP-2019,Attack on Cyberz,Ciencia Ficcion,Una inteligencia artificial rebelde toma el control de los automatas de seguridad de la ciudad.,49.00,3
+20,RP-2020,Neon Horizon 2099,Ciencia Ficcion,Un mensajero cibernetico transporta el unico plano capaz de estabilizar el nucleo energetico orbital.,54.00,4
+21,RP-2021,Oh Sweetie,Romance,Dos baristas rivales de la Calle Sexta descubren que comparten recetas secretas en un foro anonimo.,42.00,5
+22,RP-2022,Rainy Station,Romance,Dos desconocidos coinciden cada tarde en el mismo anden del metro mientras esperan que escampe.,39.00,4
+23,RP-2023,Melody in Vinyl,Romance,La duena de una tienda de musica y un compositor intercambian canciones sin conocerse en persona.,41.00,3
+24,RP-2024,Disappearing Elevator,Suspenso,Los pasajeros de un rascacielos quedan atrapados en un ascensor que se detiene en pisos inexistentes.,45.00,3
+25,RP-2025,Return to Giallo City,Suspenso,Un investigador regresa a su ciudad natal para resolver un misterio oculto tras las luces de neon.,47.00,2
+26,RP-2026,The Seventh Witness,Suspenso,Una periodista reconstruye un caso cerrado tras recibir fotografias anonimas debajo de su puerta.,46.00,4
+27,RP-2027,Shadow on Floor 13,Suspenso,Un guardia de seguridad nota que las camaras del edificio muestran eventos diez minutos adelantados.,48.00,3
+28,RP-2028,Secrets of the Hollows,Documental,Investigacion cientifica sobre la formacion de eter y los primeros exploradores de Nueva Eridu.,37.00,5
+29,RP-2029,Life of a Bangboo,Documental,Recorrido por los talleres de ingenieria donde se disenan y entrenan los asistentes Bangboo.,35.00,6
+30,RP-2030,Sounds of Sixth Street,Documental,Retrato cultural de los comercios locales y los artistas urbanos que dan vida al barrio clasico.,36.00,4
