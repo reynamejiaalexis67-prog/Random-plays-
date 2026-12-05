@@ -20,6 +20,7 @@ public class RandomPlay {
             if (login.isAutenticado()) {
                 VentanaPrincipal principal = new VentanaPrincipal();
                 principal.setTitle("Random Play - Sesión: " + login.getNombreEmpleado() + " (" + login.getRol() + ")");
+                principal.establecerUsuarioActivo(login.getUsuario(), login.getNombreEmpleado(), login.getRol());
                 principal.setVisible(true);
             } else {
                 System.exit(0);

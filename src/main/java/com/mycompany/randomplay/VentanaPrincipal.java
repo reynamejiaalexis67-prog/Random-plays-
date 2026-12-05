@@ -33,6 +33,13 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     /** Creates new form VentanaPrincipal */
     public VentanaPrincipal() {
         initComponents();
+        
+        // Forzar que el JLabel del avatar mida al menos 155x155 sin que GroupLayout lo recorte
+        java.awt.Dimension tamAvatar = new java.awt.Dimension(155, 155);
+        lblAvatarUsuario.setPreferredSize(tamAvatar);
+        lblAvatarUsuario.setMinimumSize(tamAvatar);
+        
+        configurarFiltrosRentas();
         recargarTablaPeliculas("", "Todos");
         recargarComboPeliculasDisponibles();
         recargarTablaRentas();
@@ -41,7 +48,61 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         hiloAutoguardado = new HiloAutoguardado(gestorPeliculas, gestorRentas, lblEstadoBarra, 30);
         hiloAutoguardado.start();
     }
-    
+
+public void establecerUsuarioActivo(String idUsuario, String nombreEmpleado, String rol) {
+        if (lblInfoUsuario != null) {
+            lblInfoUsuario.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+            lblInfoUsuario.setText("<html><div style='text-align:center; font-family:Segoe UI;'>"
+                    + "<span style='font-size:12px; color:#FFFFFF;'><b>" + nombreEmpleado + "</b></span><br>"
+                    + "<span style='font-size:11px; color:#FFC107;'>" + rol + " (" + idUsuario + ")</span>"
+                    + "</div></html>");
+        }
+
+        String rutaImagen = switch (idUsuario) {
+            case "RP-2026M" -> "/Imagenes/abraham.png";
+            case "RP-2026E" -> "/Imagenes/alexis.png";
+            case "RP-2027E" -> "/Imagenes/isaac.jpg";
+            default         -> "/Imagenes/default.png";
+        };
+
+        java.net.URL url = getClass().getResource(rutaImagen);
+        if (url != null && lblAvatarUsuario != null) {
+            try {
+                
+                java.awt.image.BufferedImage original = javax.imageio.ImageIO.read(url);
+                int diametro = 160;
+
+                java.awt.image.BufferedImage avatarCircular = new java.awt.image.BufferedImage(
+                        diametro, diametro, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                java.awt.Graphics2D g2 = avatarCircular.createGraphics();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+
+                // Máscara circular
+                g2.setColor(java.awt.Color.WHITE);
+                g2.fillOval(2, 2, diametro - 4, diametro - 4);
+
+                // Recortar y escalar la foto original directamente dentro del círculo
+                g2.setComposite(java.awt.AlphaComposite.SrcIn);
+                g2.drawImage(original, 2, 2, diametro - 4, diametro - 4, null);
+
+                // Borde amarillo
+                g2.setComposite(java.awt.AlphaComposite.SrcOver);
+                g2.setColor(new java.awt.Color(255, 193, 7));
+                g2.setStroke(new java.awt.BasicStroke(3f));
+                g2.drawOval(2, 2, diametro - 4, diametro - 4);
+                g2.dispose();
+
+                lblAvatarUsuario.setOpaque(false);
+                lblAvatarUsuario.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                lblAvatarUsuario.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
+                lblAvatarUsuario.setIcon(new javax.swing.ImageIcon(avatarCircular));
+                lblAvatarUsuario.setText("");
+            } catch (java.io.IOException ex) {
+                System.out.println("Error al leer imagen: " + ex.getMessage());
+            }
+        }
+    }
     private void configurarFiltrosRentas() {
         // 1. Celular: solo permite dígitos y un máximo estricto de 10 caracteres
         ((javax.swing.text.AbstractDocument) txtTelefonoCliente.getDocument()).setDocumentFilter(new javax.swing.text.DocumentFilter() {
@@ -218,6 +279,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         txtPrecio = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         spnCopias = new javax.swing.JSpinner();
+        lblAvatarUsuario = new javax.swing.JLabel();
+        lblAvatarUsuario.setPreferredSize(new java.awt.Dimension(170, 170));
+        lblAvatarUsuario.setMinimumSize(new java.awt.Dimension(170, 170));
+        lblAvatarUsuario.setMaximumSize(new java.awt.Dimension(170, 170));
+        lblInfoUsuario = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
@@ -346,6 +412,13 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         spnCopias.setModel(new javax.swing.SpinnerNumberModel(0, 0, null, 1));
 
+        lblAvatarUsuario.setMaximumSize(new java.awt.Dimension(155, 155));
+        lblAvatarUsuario.setMinimumSize(new java.awt.Dimension(155, 155));
+        lblAvatarUsuario.setPreferredSize(new java.awt.Dimension(155, 155));
+
+        lblInfoUsuario.setBackground(new java.awt.Color(255, 255, 0));
+        lblInfoUsuario.setForeground(new java.awt.Color(255, 255, 0));
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -372,10 +445,16 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                                     .addComponent(cmbGenero, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 246, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(txtPrecio, javax.swing.GroupLayout.PREFERRED_SIZE, 252, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel7)
-                                    .addComponent(spnCopias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(spnCopias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel7))
                                 .addGap(0, 50, Short.MAX_VALUE)))
                         .addContainerGap())))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(82, 82, 82)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblInfoUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblAvatarUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -404,9 +483,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 .addComponent(txtPrecio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel7)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 17, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(spnCopias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addGap(19, 19, 19)
+                .addComponent(lblAvatarUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblInfoUsuario, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE))
         );
 
         jPanel1.add(jPanel3, java.awt.BorderLayout.WEST);
@@ -588,7 +670,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                     .addComponent(lblMontoRenta))
                 .addGap(28, 28, 28)
                 .addComponent(btnRegistrarRenta)
-                .addContainerGap(93, Short.MAX_VALUE))
+                .addContainerGap(319, Short.MAX_VALUE))
         );
 
         jPanel2.add(jPanel7, java.awt.BorderLayout.WEST);
@@ -839,10 +921,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         String fecha = txtFechaRenta.getText().trim();
         String cliente = txtNombreCliente.getText().trim();
         
-        // Limpiar formulario de renta tras guardar
-        txtNombreCliente.setText("");
-        txtTelefonoCliente.setText("");
-        txtFechaRenta.setText("");
 
         // Validar exactamente 10 dígitos numéricos
         if (!telefono.matches("^\\d{10}$")) {
@@ -897,6 +975,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Error al registrar renta: " + ex.getMessage(), "Error RAF", JOptionPane.ERROR_MESSAGE);
         }
+        
+    // Limpiar formulario de renta tras guardar
+        txtNombreCliente.setText("");
+        txtTelefonoCliente.setText("");
+        txtFechaRenta.setText("");
     }//GEN-LAST:event_btnRegistrarRentaActionPerformed
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
@@ -1147,8 +1230,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JLabel lblAvatarUsuario;
     private javax.swing.JLabel lblEstadoBarra;
     private javax.swing.JLabel lblEstadoBarra1;
+    private javax.swing.JLabel lblInfoUsuario;
     private javax.swing.JLabel lblMontoRenta;
     private javax.swing.JMenuItem menuAcercaDe;
     private javax.swing.JMenuItem menuBuscarReemplazar;
